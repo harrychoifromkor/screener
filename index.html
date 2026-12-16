@@ -1,1 +1,369 @@
-﻿<h1>준비 중</h1>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>수급 스크리너</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root{
+  --bg:#F3F4F6;--card:#fff;--line:#E5E7EB;--line2:#F1F2F4;--ink:#111827;--ink2:#4B5563;--muted:#8B93A1;--hover:#F7F8FA;
+  --buy:#E03131;--buyT:#C92A2A;--buyBg:#FFF0F0;--sell:#1971C2;--sellT:#1864AB;--sellBg:#EDF5FD;
+  --acc:#111827;--accInk:#fff;--head:#0F1420;
+  --i0:#3B5BDB;--i1:#0CA678;--i2:#F08C00;--i3:#AE3EC9;
+  --r:12px;--font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0D1015;--card:#161A21;--line:#2A2F38;--line2:#20242B;--ink:#E8EBEF;--ink2:#B3BAC4;--muted:#848C98;--hover:#1C2129;
+  --buy:#F03E3E;--buyT:#FF8787;--buyBg:#3A1E21;--sell:#339AF0;--sellT:#74C0FC;--sellBg:#16293C;--acc:#E8EBEF;--accInk:#111;--head:#07090D;
+  --i0:#5C7CFA;--i1:#20C997;--i2:#FAB005;--i3:#CC5DE8;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+header{background:var(--head);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-top:18px;padding-bottom:16px}
+header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}
+header .sub{font-size:12.5px;color:#9AA3B2;margin-top:2px}
+header .asof{margin-left:auto;text-align:right;font-size:12.5px;color:#9AA3B2}
+header .asof b{display:block;font-size:16px;color:#fff;font-weight:800}
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:10px;padding-bottom:10px}
+.grp{display:flex;align-items:center;gap:6px}
+.grp>span{font-size:12px;color:var(--muted);font-weight:700}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--acc);color:var(--accInk)}
+.seg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px;font-weight:600;font-size:13px}
+@media(max-width:760px){.bar{position:static}html{scroll-padding-top:0}}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;width:100%}
+.nav a{font-size:13px;font-weight:700;color:var(--ink2);text-decoration:none;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.nav a:hover{background:var(--card);color:var(--ink)}
+main{padding:16px 0 60px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:14px}
+.sh{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:12px}
+.sh h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.3px}
+.sh .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:800;margin-right:6px;vertical-align:2px}
+.sh .d{font-size:12.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:6px;margin-bottom:6px}
+.tag.b{background:var(--buyBg);color:var(--buyT)} .tag.s{background:var(--sellBg);color:var(--sellT)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+th.l,td.l{text-align:left}
+td.rk{width:24px;color:var(--muted);font-size:12px;font-weight:700;text-align:center;padding-right:0}
+td.nm b{font-weight:700} td.nm small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+tr.go{cursor:pointer} tr.go:hover td{background:var(--hover)}
+.p{color:var(--buyT)} .n{color:var(--sellT)} .m{color:var(--muted)}
+.vb{font-weight:800}
+.cellbar{position:relative}
+.cellbar i{position:absolute;right:0;top:50%;height:16px;transform:translateY(-50%);border-radius:3px;opacity:.13}
+.cellbar span{position:relative}
+.tw{overflow-x:auto}
+.mk{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.mk-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mk-h b{font-size:16px;font-weight:800}
+.mk-h .ix{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.invrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 6px}
+.inv{border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer}
+.inv.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.inv span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);font-weight:700}
+.inv span i{width:8px;height:8px;border-radius:50%}
+.inv b{display:block;font-size:15.5px;font-weight:800;margin-top:2px;letter-spacing:-.2px}
+@media(max-width:560px){.invrow{grid-template-columns:repeat(2,1fr)}}
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .ax{font-size:10.5px;fill:var(--muted)}
+.chart .gl{stroke:var(--line2)} .chart .zl{stroke:var(--line)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.12);white-space:nowrap;z-index:5}
+.tip .d{font-weight:800;margin-bottom:2px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin:4px 0 6px}
+.lg span{display:inline-flex;align-items:center;gap:5px}
+.lg i{width:12px;height:3px;border-radius:2px}
+.lg .off{color:var(--muted);text-decoration:line-through dotted}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:1000px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sc{border:1px solid var(--line);border-radius:10px;padding:10px 12px 6px;cursor:pointer;min-width:0}
+.sc:hover{border-color:var(--ink2)}
+.sc .t{font-weight:700;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc b{font-size:17px;font-weight:800}
+.ph{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--ink2);font-size:13.5px;line-height:1.7;background:var(--bg)}
+.ph b{color:var(--ink)}
+.foot{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.7}
+/* drawer */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.dim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(1000px,100vw);background:var(--card);z-index:50;transform:translateX(100%);transition:transform .25s ease;overflow:auto;box-shadow:-10px 0 30px rgba(0,0,0,.15)}
+.dr.on{transform:none}
+.dh{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:14px 18px 12px;display:flex;gap:10px;align-items:flex-start;z-index:3}
+.dh h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.4px}
+.dh .s{font-size:12.5px;color:var(--muted);margin-top:3px}
+.dh .x{margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.db{padding:14px 18px 40px}
+.blk{margin-top:20px}
+.blk:first-child{margin-top:0}
+.blk h4{margin:0 0 8px;font-size:14.5px;font-weight:800}
+.blk h4 small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpi{border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.kpi span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.kpi b{font-size:16px;font-weight:800}
+.note{margin:0;padding:12px 14px 12px 30px;border:1px solid var(--line);border-radius:10px;background:var(--bg);line-height:1.75;font-size:13.5px}
+.small{font-size:12px;color:var(--muted)}
+.lead{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.lead i{width:8px;height:8px;border-radius:50%}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+.err{margin:40px auto;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;line-height:1.7}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>수급 스크리너</h1><div class="sub">코스피 · 코스닥 투자자별 순매수로 종목 찾기</div></div>
+  <div class="asof" id="asof"></div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="grp"><span>시장</span><div class="seg" id="cMkt"></div></div>
+  <div class="grp"><span>투자자</span><div class="seg" id="cInv"></div></div>
+  <div class="grp"><span>기간</span><div class="seg" id="cWin"></div></div>
+  <div class="grp"><span>시총</span><select id="cCap"></select></div>
+  <nav class="nav">
+    <a href="#s1">① 시장 수급</a><a href="#s2">② 종목 Top10</a><a href="#s3">③ 업종 Top10</a>
+    <a href="#s4">④ 투자자별 흐름</a><a href="#s7">⑦ 목표가 상향</a><a href="#s8">⑧ 시총 대비 Top10</a>
+  </nav>
+</div></div>
+
+<main class="wrap" id="main"><div class="loading">데이터 불러오는 중…</div></main>
+
+<div class="dim" id="dim"></div>
+<aside class="dr" id="dr">
+  <div class="dh"><button class="btn" id="dBack" hidden>‹ 뒤로</button>
+    <div><h3 id="dT"></h3><div class="s" id="dS"></div></div>
+    <button class="btn x" id="dX">닫기 ✕</button></div>
+  <div class="db" id="dB"></div>
+</aside>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const INVC=['var(--i0)','var(--i1)','var(--i2)','var(--i3)'];
+const MKTN={KOSPI:'코스피',KOSDAQ:'코스닥'};
+let D=null;
+const st={mkt:'ALL',inv:0,win:1,cap:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('scr.v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('scr.v1',JSON.stringify(st))}catch(e){}};
+
+/* ---------- format ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg=v=>v>0?'+':v<0?'−':'';
+const cls=v=>v>0?'p':v<0?'n':'m';
+function fE(v){if(v==null)return'–';const a=Math.abs(v);if(a>=10000)return sg(v)+(a/10000).toFixed(a>=100000?1:2)+'조';return sg(v)+(a>=10?Math.round(a):a.toFixed(1)).toLocaleString('ko-KR')+'억';}
+function fCap(v){if(!v)return'–';return v>=10000?(v/10000).toFixed(v>=100000?0:1)+'조':Math.round(v).toLocaleString('ko-KR')+'억';}
+const fP=v=>v==null?'–':sg(v)+Math.abs(v).toFixed(1)+'%';
+const fPx=v=>v==null?'–':Math.round(v).toLocaleString('ko-KR');
+const md=s=>(+s.slice(4,6))+'/'+(+s.slice(6,8));
+const ymd=s=>s.slice(0,4)+'.'+s.slice(4,6)+'.'+s.slice(6,8);
+const span=(v,f=fE)=>`<span class="${cls(v)}">${f(v)}</span>`;
+
+/* ---------- data helpers ---------- */
+const W=()=>D.windows[st.win];
+const inMkt=s=>st.mkt==='ALL'||D.markets[s.m]===st.mkt;
+const capOk=s=>!st.cap||(s.cap||0)>=st.cap;
+const fv=(s,inv=st.inv,w=st.win)=>s.f[inv][w]||0;
+function secAgg(list){const g={};list.forEach(s=>{let o=g[s.s];if(!o)o=g[s.s]={id:s.s,name:D.sectors[s.s],n:0,cap:0,wc:0,wcap:0,f:[0,0,0,0]};
+  o.n++;o.cap+=s.cap||0;for(let i=0;i<4;i++)o.f[i]+=fv(s,i);const c=s.ch[st.win];if(c!=null&&s.cap){o.wc+=c*s.cap;o.wcap+=s.cap;}});
+  return Object.values(g).map(o=>(o.ch=o.wcap?o.wc/o.wcap:null,o));}
+function leader(f){let b=-1,v=0;f.forEach((x,i)=>{if(x>v){v=x;b=i;}});return b;}
+const leadHtml=b=>b<0?'<span class="m">–</span>':`<span class="lead"><i style="background:${INVC[b]}"></i>${D.inv[b]}</span>`;
+function idxChg(m,w){const a=D.mkt[m].idx,n=a.length;const x=a[n-1],y=a[n-1-w];return y?((x/y-1)*100):null;}
+
+/* ---------- charts ---------- */
+function niceScale(mn,mx,cnt){if(mn===mx){mn-=1;mx+=1;}const s0=(mx-mn)/cnt,mag=Math.pow(10,Math.floor(Math.log10(s0))),e=s0/mag;
+  const step=(e>=7.5?10:e>=3.5?5:e>=1.5?2:1)*mag,lo=Math.floor(mn/step)*step,hi=Math.ceil(mx/step)*step,tk=[];
+  for(let v=lo;v<=hi+step/2;v+=step)tk.push(+v.toFixed(10));return{lo,hi,tk};}
+/* opts: dates[], lines:[{v,color,name,w,dash}], bars:{v,name}, right:{v,color,name,fmt}, h, fmt */
+function chart(el,o){
+  const W0=Math.max(300,el.clientWidth||700),H=o.h||220,m={l:54,r:o.right?52:12,t:10,b:24},pw=W0-m.l-m.r,ph=H-m.t-m.b,n=o.dates.length;
+  const vals=[];(o.lines||[]).forEach(L=>L.v.forEach(v=>v!=null&&vals.push(v)));if(o.bars)o.bars.v.forEach(v=>vals.push(v));
+  if(!vals.length){el.innerHTML='<div class="small">데이터 없음</div>';return;}
+  let mn=Math.min(...vals),mx=Math.max(...vals);if(o.bars||o.zero){mn=Math.min(mn,0);mx=Math.max(mx,0);}
+  const sc=niceScale(mn,mx,4),X=i=>m.l+(n<=1?pw/2:(o.bars?(i+.5)*pw/n:i*pw/(n-1))),Y=v=>m.t+ph-(v-sc.lo)/(sc.hi-sc.lo)*ph;
+  const fmt=o.fmt||(v=>fE(v).replace('+',''));let g='';
+  sc.tk.forEach(v=>{g+=`<line class="${v===0?'zl':'gl'}" x1="${m.l}" x2="${W0-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+3.5}" text-anchor="end">${fmt(v)}</text>`;});
+  const step=Math.max(1,Math.ceil(n/6));for(let i=0;i<n;i+=step)g+=`<text class="ax" x="${X(i)}" y="${H-6}" text-anchor="middle">${md(o.dates[i])}</text>`;
+  if(o.bars){const bw=Math.max(1,pw/n*.7);o.bars.v.forEach((v,i)=>{const y0=Y(0),y1=Y(v);g+=`<rect x="${X(i)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(.8,Math.abs(y1-y0))}" fill="${v>=0?'var(--buy)':'var(--sell)'}" rx="1"/>`;});}
+  let R=null;if(o.right){const rv=o.right.v.filter(v=>v!=null);if(rv.length){const a=Math.min(...rv),b=Math.max(...rv),pad=(b-a)*.08||1;R={lo:a-pad,hi:b+pad};
+    const YR=v=>m.t+ph-(v-R.lo)/(R.hi-R.lo)*ph;R.Y=YR;let d='';o.right.v.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+X(i).toFixed(1)+','+YR(v).toFixed(1);});
+    g+=`<path d="${d}" fill="none" stroke="${o.right.color}" stroke-width="1.6"/>`;[R.lo+pad,R.hi-pad].forEach(v=>{g+=`<text class="ax" x="${W0-m.r+6}" y="${YR(v)+3.5}">${(o.right.fmt||fPx)(v)}</text>`;});}}
+  (o.lines||[]).forEach(L=>{let d='';L.v.forEach((v,i)=>{if(v==null){return;}d+=(d&&L.v[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);});
+    g+=`<path d="${d}" fill="none" stroke="${L.color}" stroke-width="${L.w||2}" ${L.dash?'stroke-dasharray="4 3"':''} stroke-linejoin="round"/>`;});
+  g+=`<line id="hv" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W0} ${H}" height="${H}">${g}<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip" hidden></div>`;
+  const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),hv=svg.querySelector('#hv');
+  const show=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W0/r.width;let i=o.bars?Math.floor((x-m.l)/pw*n):Math.round((x-m.l)/pw*(n-1));i=Math.max(0,Math.min(n-1,i));
+    hv.setAttribute('x1',X(i));hv.setAttribute('x2',X(i));hv.setAttribute('opacity',1);
+    let h=`<div class="d">${ymd(o.dates[i])}</div>`;if(o.bars)h+=`<div>${esc(o.bars.name)} ${span(o.bars.v[i])}</div>`;
+    (o.lines||[]).forEach(L=>{if(L.v[i]!=null)h+=`<div><i style="background:${L.color}"></i>${esc(L.name)} <b>${(L.tf||fmt)(L.v[i])}</b></div>`;});
+    if(o.right&&o.right.v[i]!=null)h+=`<div><i style="background:${o.right.color}"></i>${esc(o.right.name)} <b>${(o.right.fmt||fPx)(o.right.v[i])}</b></div>`;
+    tip.innerHTML=h;tip.hidden=false;const px=X(i)*r.width/W0;tip.style.left=Math.min(r.width-tip.offsetWidth-4,Math.max(0,px+12))+'px';tip.style.top='4px';};
+  svg.addEventListener('mousemove',show);svg.addEventListener('mouseleave',()=>{tip.hidden=true;hv.setAttribute('opacity',0);});
+}
+const cum=a=>{let c=0;return a.map(v=>c+=v||0);};
+
+/* ---------- controls ---------- */
+function seg(el,items,cur,on){el.innerHTML=items.map(x=>`<button data-v="${x.v}" class="${String(x.v)===String(cur)?'on':''}">${x.h}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(b){on(b.dataset.v);save();render();}};}
+function controls(){
+  seg($('#cMkt'),[{v:'ALL',h:'전체'},{v:'KOSPI',h:'코스피'},{v:'KOSDAQ',h:'코스닥'}],st.mkt,v=>st.mkt=v);
+  seg($('#cInv'),D.inv.map((n,i)=>({v:i,h:`<i style="background:${INVC[i]}"></i>${n}`})),st.inv,v=>st.inv=+v);
+  seg($('#cWin'),D.windows.map((w,i)=>({v:i,h:w+'일'})),st.win,v=>st.win=+v);
+  const cs=$('#cCap');cs.innerHTML=[[0,'전체'],[1000,'1천억↑'],[3000,'3천억↑'],[10000,'1조↑']].map(x=>`<option value="${x[0]}" ${x[0]===+st.cap?'selected':''}>${x[1]}</option>`).join('');
+  cs.onchange=()=>{st.cap=+cs.value;save();render();};
+}
+
+/* ---------- sections ---------- */
+function rowsStock(list,valFn,valFmt,extra){const mx=Math.max(1e-9,...list.map(s=>Math.abs(valFn(s))));
+  return list.map((s,i)=>{const v=valFn(s);return `<tr class="go" data-stock="${s.c}"><td class="rk">${i+1}</td><td class="l nm"><b>${esc(s.n)}</b><small>${MKTN[D.markets[s.m]]} · ${esc(D.sectors[s.s])}</small></td>
+    <td class="cellbar vb"><i style="width:${Math.abs(v)/mx*70}%;background:${v>=0?'var(--buy)':'var(--sell)'}"></i><span class="${cls(v)}">${valFmt(v)}</span>${extra?`<small class="m" style="display:block;font-weight:500">${extra(s)}</small>`:''}</td>
+    <td>${span(s.ch[st.win],fP)}</td><td>${fCap(s.cap)}</td></tr>`;}).join('')||'<tr><td colspan="5" class="m l">해당 종목 없음</td></tr>';}
+function stockTable(list,valName,valFn,valFmt,extra){return `<div class="tw"><table><thead><tr><th></th><th class="l">종목</th><th>${valName}</th><th>주가</th><th>시총</th></tr></thead><tbody>${rowsStock(list,valFn,valFmt,extra)}</tbody></table></div>`;}
+
+function render(){
+  controls();const w=W(),inv=D.inv[st.inv],mkName=st.mkt==='ALL'?'코스피+코스닥':MKTN[st.mkt];
+  const pool=D.stocks.filter(s=>inMkt(s));const poolCap=pool.filter(capOk);
+  let h='';
+  /* ① 시장 수급 */
+  h+=`<section class="card" id="s1"><div class="sh"><h2><span class="no">1</span>코스피 · 코스닥 수급 현황</h2><span class="d">최근 ${w}거래일 누적 · 막대 = ${inv} 일별 순매수(최근 ${Math.max(w,20)}일) · 선 = 지수</span></div><div class="two">`;
+  D.markets.forEach(m=>{const M=D.mkt[m],n=D.flow_dates.length,ix=M.idx[M.idx.length-1],ic=idxChg(m,w);
+    h+=`<div class="mk"><div class="mk-h"><b>${MKTN[m]}</b><span class="ix">${ix!=null?ix.toLocaleString('ko-KR',{maximumFractionDigits:2}):'–'}</span>${span(ic,fP)}</div><div class="invrow">`;
+    D.inv.forEach((nm,i)=>{const v=M.flow[nm].slice(-w).reduce((a,b)=>a+(b||0),0);h+=`<div class="inv ${i===st.inv?'on':''}" data-inv="${i}"><span><i style="background:${INVC[i]}"></i>${nm}</span><b class="${cls(v)}">${fE(v)}</b></div>`;});
+    h+=`</div><div class="chart" data-mk="${m}"></div></div>`;});
+  h+=`</div></section>`;
+  /* ② 종목 Top10 */
+  const sorted=poolCap.slice().sort((a,b)=>fv(b)-fv(a));
+  h+=`<section class="card" id="s2"><div class="sh"><h2><span class="no">2</span>종목 순매수 · 순매도 Top 10</h2><span class="d">${mkName} · ${inv} · ${w}거래일 누적 금액${st.cap?' · 시총 '+fCap(st.cap)+' 이상':''}</span></div><div class="two">
+    <div><span class="tag b">순매수</span>${stockTable(sorted.slice(0,10).filter(s=>fv(s)>0),'순매수',s=>fv(s),fE)}</div>
+    <div><span class="tag s">순매도</span>${stockTable(sorted.slice(-10).reverse().filter(s=>fv(s)<0),'순매도',s=>fv(s),fE)}</div></div></section>`;
+  /* ③ 업종 Top10 */
+  const secs=secAgg(pool).sort((a,b)=>b.f[st.inv]-a.f[st.inv]);
+  const secRows=list=>list.map((o,i)=>`<tr class="go" data-sec="${o.id}"><td class="rk">${i+1}</td><td class="l nm"><b>${esc(o.name)}</b><small>${o.n}종목 · 시총 ${fCap(o.cap)}</small></td><td class="vb">${span(o.f[st.inv])}</td><td>${span(o.ch,fP)}</td><td>${leadHtml(leader(o.f))}</td></tr>`).join('')||'<tr><td colspan="5" class="m l">해당 업종 없음</td></tr>';
+  const secTable=(list,nm)=>`<div class="tw"><table><thead><tr><th></th><th class="l">업종</th><th>${nm}</th><th>업종 등락</th><th>주도 주체</th></tr></thead><tbody>${secRows(list)}</tbody></table></div>`;
+  h+=`<section class="card" id="s3"><div class="sh"><h2><span class="no">3</span>업종 순매수 · 순매도 Top 10</h2><span class="d">${mkName} · ${inv} · ${w}거래일 누적 · 업종 등락은 시총 가중 · 업종을 누르면 소속 종목</span></div><div class="two">
+    <div><span class="tag b">순매수</span>${secTable(secs.slice(0,10).filter(o=>o.f[st.inv]>0),'순매수')}</div>
+    <div><span class="tag s">순매도</span>${secTable(secs.slice(-10).reverse().filter(o=>o.f[st.inv]<0),'순매도')}</div></div></section>`;
+  /* ④ 투자자별 흐름 */
+  h+=`<section class="card" id="s4"><div class="sh"><h2><span class="no">4</span>투자자별 순매수 흐름</h2><span class="d">${mkName} · ${D.flow_dates.length}거래일 누적 추이</span></div>
+    <div class="lg">${D.inv.map((n,i)=>`<span><i style="background:${INVC[i]}"></i>${n}</span>`).join('')}<span class="off"><i style="background:var(--muted)"></i>프로그램 (한투 API 연결 후)</span></div>
+    <div class="chart" id="flowAll"></div>
+    <div class="sh" style="margin:16px 0 0"><h2 style="font-size:15px">업종별 ${esc(inv)} 누적 순매수</h2><span class="d">${w}거래일 순매수 절댓값 상위 8개 업종 · 누르면 소속 종목</span></div><div class="sgrid" id="sgrid"></div></section>`;
+  /* ⑦ */
+  h+=`<section class="card" id="s7"><div class="sh"><h2><span class="no">7</span>애널리스트 목표가 줄상향 종목</h2><span class="d">준비 중</span></div>
+    <div class="ph"><b>예정 기준:</b> 최근 N일(예: 실적발표 후 2주) 안에 리포트를 낸 증권사 중 X% 이상이 직전 목표가보다 올린 종목 · 목표가 상향 폭과 이유 3줄 요약<br>
+    <b>필요한 데이터:</b> 네이버 증권 리서치 리포트 목록(증권사·목표가·날짜), OpenDART 실적 공시일 — 수집 모듈을 추가하면 이 자리에 표시됩니다.</div></section>`;
+  /* ⑧ 시총 대비 */
+  const rat=s=>s.cap?fv(s)/s.cap*100:0;const capPool=poolCap.filter(s=>s.cap>=(st.cap||1000));const rs=capPool.slice().sort((a,b)=>rat(b)-rat(a));
+  const fr=v=>sg(v)+Math.abs(v).toFixed(2)+'%';
+  h+=`<section class="card" id="s8"><div class="sh"><h2><span class="no">8</span>시총 대비 누적 순매수 · 순매도 Top 10</h2><span class="d">${mkName} · ${inv} · ${w}거래일 누적 ÷ 현재 시총 · 시총 ${fCap(st.cap||1000)} 이상</span></div><div class="two">
+    <div><span class="tag b">순매수</span>${stockTable(rs.slice(0,10).filter(s=>rat(s)>0),'시총 대비',rat,fr,s=>fE(fv(s)))}</div>
+    <div><span class="tag s">순매도</span>${stockTable(rs.slice(-10).reverse().filter(s=>rat(s)<0),'시총 대비',rat,fr,s=>fE(fv(s)))}</div></div></section>`;
+  h+=`<div class="foot">데이터: KRX(pykrx) · 기준일 ${ymd(D.asof)} 장 마감 · 시장 합계는 개별 종목 순매수의 합(ETF 제외) · 기관 = 기관합계(연기금 포함) · 투자 판단의 근거가 아닌 참고용입니다.</div>`;
+  $('#main').innerHTML=h;
+  /* charts */
+  document.querySelectorAll('[data-mk]').forEach(el=>{const m=el.dataset.mk,M=D.mkt[m],k=Math.max(w,20),n=D.flow_dates.length,pn=D.px_dates.length;
+    chart(el,{dates:D.flow_dates.slice(-k),bars:{v:M.flow[inv].slice(-k),name:inv},right:{v:M.idx.slice(pn-Math.min(k,n)),color:'var(--ink2)',name:MKTN[m],fmt:v=>v.toLocaleString('ko-KR',{maximumFractionDigits:0})},h:180});});
+  const keys=st.mkt==='ALL'?D.markets:[st.mkt];
+  const tot=i=>{const a=new Array(D.flow_dates.length).fill(0);keys.forEach(m=>D.mkt[m].flow[D.inv[i]].forEach((v,j)=>a[j]+=v||0));return cum(a);};
+  chart($('#flowAll'),{dates:D.flow_dates,lines:D.inv.map((n,i)=>({v:tot(i),color:INVC[i],name:n,w:i===st.inv?2.6:1.6})),zero:true,h:240});
+  const sg8=Object.entries(D.sec[st.mkt]).map(([id,o])=>({id:+id,a:o[inv],s:o[inv].slice(-w).reduce((x,y)=>x+(y||0),0)})).sort((a,b)=>Math.abs(b.s)-Math.abs(a.s)).slice(0,8);
+  $('#sgrid').innerHTML=sg8.map(o=>`<div class="sc" data-sec="${o.id}"><div class="t">${esc(D.sectors[o.id])}</div><b class="${cls(o.s)}">${fE(o.s)}</b><span class="small"> ${w}일</span><div class="chart"></div></div>`).join('');
+  document.querySelectorAll('#sgrid .sc').forEach((el,i)=>chart(el.querySelector('.chart'),{dates:D.flow_dates,lines:[{v:cum(sg8[i].a),color:INVC[st.inv],name:'누적'}],zero:true,h:110}));
+  document.querySelectorAll('.inv[data-inv]').forEach(el=>el.onclick=()=>{st.inv=+el.dataset.inv;save();render();});
+}
+
+/* ---------- drawer ---------- */
+let stack=[];
+function openView(v,push=true){if(push)stack.push(v);$('#dBack').hidden=stack.length<2;$('#dim').classList.add('on');$('#dr').classList.add('on');$('#dr').scrollTop=0;
+  if(v.t==='sec')drawSector(v.id);else drawStock(v.c);}
+function closeDr(){stack=[];$('#dim').classList.remove('on');$('#dr').classList.remove('on');}
+$('#dX').onclick=closeDr;$('#dim').onclick=closeDr;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr();});
+$('#dBack').onclick=()=>{stack.pop();openView(stack[stack.length-1],false);};
+document.addEventListener('click',e=>{const s=e.target.closest('[data-stock]');if(s){openView({t:'stock',c:s.dataset.stock});return;}
+  const c=e.target.closest('[data-sec]');if(c)openView({t:'sec',id:+c.dataset.sec});});
+
+function drawSector(id){const w=W(),mem=D.stocks.filter(s=>s.s===id&&inMkt(s)).sort((a,b)=>fv(b)-fv(a));const ag=secAgg(mem)[0]||{f:[0,0,0,0],cap:0,ch:null};
+  $('#dT').textContent=D.sectors[id];$('#dS').innerHTML=`${st.mkt==='ALL'?'코스피+코스닥':MKTN[st.mkt]} · ${mem.length}종목 · 시총 ${fCap(ag.cap)} · ${w}거래일 누적 · ${D.inv[st.inv]} 순매수 순`;
+  let h=`<div class="blk"><div class="kpis">${D.inv.map((n,i)=>`<div class="kpi"><span>${n}</span><b class="${cls(ag.f[i])}">${fE(ag.f[i])}</b></div>`).join('')}<div class="kpi"><span>업종 등락(시총 가중)</span><b class="${cls(ag.ch)}">${fP(ag.ch)}</b></div></div></div>`;
+  h+=`<div class="blk"><h4>소속 종목<small>종목을 누르면 상세 · 목표가 컨센서스는 수집 모듈 추가 후 표시</small></h4><div class="tw"><table><thead><tr><th></th><th class="l">종목</th><th>시총</th><th>현재가</th><th>등락</th>${D.inv.map(n=>`<th>${n}</th>`).join('')}<th>주도 주체</th><th>목표가</th></tr></thead><tbody>`+
+    mem.map((s,i)=>`<tr class="go" data-stock="${s.c}"><td class="rk">${i+1}</td><td class="l nm"><b>${esc(s.n)}</b><small>${MKTN[D.markets[s.m]]} · ${s.c}</small></td><td>${fCap(s.cap)}</td><td>${fPx(s.px)}</td><td>${span(s.ch[st.win],fP)}</td>${D.inv.map((n,k)=>`<td${k===st.inv?' class="vb"':''}>${span(fv(s,k))}</td>`).join('')}<td>${leadHtml(leader(s.f.map(x=>x[st.win])))}</td><td class="m">–</td></tr>`).join('')+`</tbody></table></div></div>`;
+  $('#dB').innerHTML=h;}
+
+const cache={};
+function drawStock(code){const s=D.stocks.find(x=>x.c===code);if(!s)return;const w=W();
+  $('#dT').textContent=s.n;$('#dS').innerHTML=`${code} · ${MKTN[D.markets[s.m]]} · ${esc(D.sectors[s.s])} · 현재가 <b>${fPx(s.px)}</b> ${span(s.ch[st.win],fP)} (${w}일) · 시총 ${fCap(s.cap)}`;
+  $('#dB').innerHTML='<div class="loading">불러오는 중…</div>';
+  const go=d=>{if(stack[stack.length-1]?.c!==code)return;renderStock(s,d);};
+  if(cache[code])return go(cache[code]);
+  fetch(`stocks/${code}.json?v=${D.asof}`).then(r=>{if(!r.ok)throw r.status;return r.json();}).then(d=>{cache[code]=d;go(d);}).catch(e=>{$('#dB').innerHTML=`<div class="err">상세 데이터를 불러오지 못했습니다 (${esc(e)}).</div>`;});}
+
+function renderStock(s,d){
+  const fd=D.flow_dates,pd=D.px_dates,k=Math.min(20,fd.length);
+  let h=`<div class="blk"><h4>투자자별 누적 순매수<small>억원 · 괄호 안은 시총 대비</small></h4><div class="tw"><table><thead><tr><th class="l">투자자</th>${D.windows.map(x=>`<th>${x}일</th>`).join('')}</tr></thead><tbody>`+
+    D.inv.map((n,i)=>`<tr><td class="l"><span class="lead"><i style="background:${INVC[i]}"></i>${n}</span></td>${D.windows.map((x,j)=>{const v=s.f[i][j];return `<td${j===st.win?' class="vb"':''}>${span(v)}<small class="m" style="display:block">${s.cap?(sg(v)+Math.abs(v/s.cap*100).toFixed(2)+'%'):''}</small></td>`;}).join('')}</tr>`).join('')+`</tbody></table></div></div>`;
+  h+=`<div class="blk"><h4>최근 1개월 투자자별 누적 순매수 추이<small>최근 ${k}거래일 · 선 = 누적 · 막대 = ${D.inv[st.inv]} 일별</small></h4><div class="lg">${D.inv.map((n,i)=>`<span><i style="background:${INVC[i]}"></i>${n}</span>`).join('')}</div><div class="chart" id="cFlow"></div><div class="chart" id="cDay"></div></div>`;
+  h+=`<div class="blk"><h4>주가 차트<small>${pd.length}거래일 종가 · 이동평균 20·60일</small></h4><div class="chart" id="cPx"></div></div>`;
+  h+=`<div class="blk"><h4>PER · PBR 밴드<small>밴드 = 과거 ${pd.length}거래일 배수의 최저·25%·중앙·75%·최고 × 그날의 EPS·BPS</small></h4><div class="seg" id="bSeg" style="margin-bottom:6px"><button data-v="per" class="on">PER</button><button data-v="pbr">PBR</button></div><div class="small" id="bNote"></div><div class="chart" id="cBand"></div></div>`;
+  h+=`<div class="blk"><h4>대차잔고 · 신용잔고</h4><div class="ph">한국투자증권 KIS API를 연결하면 대차잔고(주식 대여) 추이와 신용잔고율(빚내서 산 비중)을 이 자리에 표시합니다.</div></div>`;
+  h+=`<div class="blk"><h4>해석<small>숫자로 기계적으로 만든 참고용 요약</small></h4><ul class="note" id="interp"></ul></div>`;
+  $('#dB').innerHTML=h;
+  const fl=D.inv.map(n=>d.f[n].slice(-k));
+  chart($('#cFlow'),{dates:fd.slice(-k),lines:fl.map((a,i)=>({v:cum(a),color:INVC[i],name:D.inv[i],w:i===st.inv?2.6:1.6})),zero:true,h:200});
+  chart($('#cDay'),{dates:fd.slice(-k),bars:{v:fl[st.inv],name:D.inv[st.inv]+' 일별'},h:110});
+  const ma=(a,n)=>a.map((_,i)=>{if(i<n-1)return null;let t=0,c=0;for(let j=i-n+1;j<=i;j++)if(a[j]!=null){t+=a[j];c++;}return c?t/c:null;});
+  chart($('#cPx'),{dates:pd,lines:[{v:d.px,color:'var(--ink)',name:'종가',w:1.8,tf:fPx},{v:ma(d.px,20),color:'var(--i2)',name:'20일',w:1.2,tf:fPx},{v:ma(d.px,60),color:'var(--i0)',name:'60일',w:1.2,tf:fPx}],fmt:fPx,h:240});
+  const band=t=>{const base=t==='per'?d.eps:d.bps,nm=t==='per'?'PER':'PBR';
+    if(!base){$('#bNote').textContent=`${nm} 계산에 필요한 ${t==='per'?'EPS':'BPS'} 데이터가 없습니다.`;$('#cBand').innerHTML='';return null;}
+    const mult=d.px.map((p,i)=>p!=null&&base[i]>0?p/base[i]:null),ok=mult.filter(v=>v!=null).sort((a,b)=>a-b);
+    if(ok.length<20){$('#bNote').textContent=`${t==='per'?'적자(EPS ≤ 0)이거나 데이터가 부족해':'데이터가 부족해'} ${nm} 밴드를 그릴 수 없습니다.`;$('#cBand').innerHTML='';return null;}
+    const q=p=>ok[Math.min(ok.length-1,Math.floor(p*(ok.length-1)))],ks=[q(0),q(.25),q(.5),q(.75),q(1)],cur=mult[mult.length-1];
+    const pct=cur!=null?ok.filter(v=>v<=cur).length/ok.length*100:null;
+    const cols=['var(--sell)','var(--i1)','var(--muted)','var(--i2)','var(--buy)'];
+    $('#bNote').innerHTML=`현재 ${nm} <b>${cur!=null?cur.toFixed(2)+'배':'–'}</b>${pct!=null?` · 과거 범위의 <b>${pct.toFixed(0)}%</b> 위치`:''} · 밴드 ${ks.map(v=>v.toFixed(1)).join(' / ')}배`;
+    chart($('#cBand'),{dates:pd,lines:[{v:d.px,color:'var(--ink)',name:'주가',w:2,tf:fPx}].concat(ks.map((m,j)=>({v:base.map(b=>b>0?b*m:null),color:cols[j],name:m.toFixed(1)+'배',w:1,dash:true,tf:fPx}))),fmt:fPx,h:240});
+    return {cur,pct};};
+  let per=band('per');const bs=$('#bSeg');bs.onclick=e=>{const b=e.target.closest('button');if(!b)return;bs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));band(b.dataset.v);};
+  /* 해석 */
+  const j20=D.windows.indexOf(20)>=0?D.windows.indexOf(20):D.windows.length-1,f20=s.f.map(x=>x[j20]),L=[],fo=f20[0],ins=f20[1],ind=f20[3];
+  const lb=leader(f20);
+  L.push(lb>=0?`최근 20거래일 순매수 1위는 <b>${D.inv[lb]}</b>(${fE(f20[lb])}${s.cap?', 시총 대비 '+(f20[lb]/s.cap*100).toFixed(2)+'%':''})입니다.`:'최근 20거래일 동안 네 주체 모두 순매도입니다.');
+  if(fo>0&&ins>0)L.push('외국인과 기관이 <b>동반 순매수</b> 중입니다.');
+  else if(fo<0&&ins<0&&ind>0)L.push('외국인·기관이 팔고 <b>개인이 받아내는</b> 구도입니다.');
+  const c20=s.ch[j20],fi=fo+ins;
+  if(c20!=null){if(fi>0&&c20<0)L.push(`외국인+기관은 ${fE(fi)} 순매수인데 주가는 ${fP(c20)} — 수급이 아직 주가에 반영되지 않았을 수 있습니다.`);
+    else if(fi<0&&c20>0)L.push(`주가는 ${fP(c20)} 올랐지만 외국인+기관은 ${fE(fi)} 순매도 — 상승을 받쳐 주는 주체 수급은 약합니다.`);
+    else L.push(`외국인+기관 수급(${fE(fi)})과 주가(${fP(c20)})가 같은 방향입니다.`);}
+  const a=d.f[D.inv[0]],r5=a.slice(-5).reduce((x,y)=>x+(y||0),0),p15=a.slice(-20,-5).reduce((x,y)=>x+(y||0),0);
+  if(r5>0&&p15<0)L.push(`외국인은 이전 15일 순매도(${fE(p15)})에서 <b>최근 5일 순매수(${fE(r5)})로 전환</b>했습니다.`);
+  else if(r5<0&&p15>0)L.push(`외국인은 이전 15일 순매수(${fE(p15)})에서 <b>최근 5일 순매도(${fE(r5)})로 전환</b>했습니다.`);
+  if(per&&per.pct!=null)L.push(`PER은 지난 ${pd.length}거래일 범위의 ${per.pct<25?'<b>하단</b>':per.pct>75?'<b>상단</b>':'중간'}(${per.pct.toFixed(0)}%)에 있습니다.`);
+  $('#interp').innerHTML=L.map(x=>`<li>${x}</li>`).join('')+'<li class="small">투자 판단의 근거가 아닌 참고용입니다. 대차·신용잔고는 한투 API 연결 후 해석에 포함됩니다.</li>';
+}
+
+/* ---------- boot ---------- */
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('data.json '+r.status);return r.json();}).then(d=>{D=d;
+  if(st.win>=D.windows.length)st.win=1;if(st.inv>=D.inv.length)st.inv=0;
+  $('#asof').innerHTML=`<b>${ymd(D.asof)} 장 마감 기준</b>업데이트 ${esc(D.updated)} · ${D.stocks.length.toLocaleString()}종목`;
+  render();let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(render,200);});
+}).catch(e=>{$('#main').innerHTML=`<div class="err"><b>데이터를 불러오지 못했습니다.</b><br>${esc(e.message||e)}<br><span class="small">collect.py를 실행해 site/data.json을 만든 뒤 다시 열어 주세요. 파일을 더블클릭해서 열면 브라우저 보안 때문에 읽지 못하니, 웹 주소나 로컬 서버로 열어야 합니다.</span></div>`;});
+})();
+</script>
+</body>
+</html>
