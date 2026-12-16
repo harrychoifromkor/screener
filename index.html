@@ -56,6 +56,7 @@ table{width:100%;border-collapse:collapse}
 th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
 th.l,td.l{text-align:left}
+th.srt{cursor:pointer;user-select:none} th.srt:hover,th.srt.on{color:var(--ink)} th.srt.on{font-weight:800}
 td.rk{width:24px;color:var(--muted);font-size:12px;font-weight:700;text-align:center;padding-right:0}
 td.nm b{font-weight:700} td.nm small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
 tr.go{cursor:pointer} tr.go:hover td{background:var(--hover)}
@@ -299,12 +300,25 @@ $('#dBack').onclick=()=>{stack.pop();openView(stack[stack.length-1],false);};
 document.addEventListener('click',e=>{const s=e.target.closest('[data-stock]');if(s){openView({t:'stock',c:s.dataset.stock});return;}
   const c=e.target.closest('[data-sec]');if(c)openView({t:'sec',id:+c.dataset.sec});});
 
-function drawSector(id){const w=W(),mem=D.stocks.filter(s=>s.s===id&&inMkt(s)).sort((a,b)=>fv(b)-fv(a));const ag=secAgg(mem)[0]||{f:[0,0,0,0],cap:0,ch:null};
-  $('#dT').textContent=D.sectors[id];$('#dS').innerHTML=`${st.mkt==='ALL'?'코스피+코스닥':MKTN[st.mkt]} · ${mem.length}종목 · 시총 ${fCap(ag.cap)} · ${w}거래일 누적 · ${D.inv[st.inv]} 순매수 순`;
+/* 업종 상세 정렬: 머리글을 누를 때마다 내림차순 ↔ 오름차순 */
+let secSort=null;
+function drawSector(id){const w=W(),mem=D.stocks.filter(s=>s.s===id&&inMkt(s));const ag=secAgg(mem)[0]||{f:[0,0,0,0],cap:0,ch:null};
+  if(!secSort||secSort.id!==id)secSort={id,k:'f'+st.inv,d:-1};
+  const lead=s=>leader(s.f.map(x=>x[st.win]));
+  const val={n:s=>s.n,cap:s=>s.cap,px:s=>s.px,ch:s=>s.ch[st.win],lead:s=>{const b=lead(s);return b<0?null:b;}};
+  D.inv.forEach((_,i)=>val['f'+i]=s=>fv(s,i));
+  const get=val[secSort.k]||val.f0;
+  mem.sort((a,b)=>{const x=get(a),y=get(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;   // 빈 값은 항상 맨 아래
+    return (typeof x==='string'?x.localeCompare(y,'ko'):x-y)*secSort.d;});
+  const th=(k,label,l)=>`<th class="srt${l?' l':''}${secSort.k===k?' on':''}" data-k="${k}">${label}${secSort.k===k?(secSort.d<0?' ▼':' ▲'):''}</th>`;
+  const sortName={n:'종목명',cap:'시총',px:'현재가',ch:'등락',lead:'주도 주체'};D.inv.forEach((n,i)=>sortName['f'+i]=n+' 순매수');
+  $('#dT').textContent=D.sectors[id];$('#dS').innerHTML=`${st.mkt==='ALL'?'코스피+코스닥':MKTN[st.mkt]} · ${mem.length}종목 · 시총 ${fCap(ag.cap)} · ${w}거래일 누적 · ${sortName[secSort.k]} ${secSort.d<0?'높은':'낮은'} 순`;
   let h=`<div class="blk"><div class="kpis">${D.inv.map((n,i)=>`<div class="kpi"><span>${n}</span><b class="${cls(ag.f[i])}">${fE(ag.f[i])}</b></div>`).join('')}<div class="kpi"><span>업종 등락(시총 가중)</span><b class="${cls(ag.ch)}">${fP(ag.ch)}</b></div></div></div>`;
-  h+=`<div class="blk"><h4>소속 종목<small>종목을 누르면 상세 · 목표가 컨센서스는 수집 모듈 추가 후 표시</small></h4><div class="tw"><table><thead><tr><th></th><th class="l">종목</th><th>시총</th><th>현재가</th><th>등락</th>${D.inv.map(n=>`<th>${n}</th>`).join('')}<th>주도 주체</th><th>목표가</th></tr></thead><tbody>`+
-    mem.map((s,i)=>`<tr class="go" data-stock="${s.c}"><td class="rk">${i+1}</td><td class="l nm"><b>${esc(s.n)}</b><small>${MKTN[D.markets[s.m]]} · ${s.c}</small></td><td>${fCap(s.cap)}</td><td>${fPx(s.px)}</td><td>${span(s.ch[st.win],fP)}</td>${D.inv.map((n,k)=>`<td${k===st.inv?' class="vb"':''}>${span(fv(s,k))}</td>`).join('')}<td>${leadHtml(leader(s.f.map(x=>x[st.win])))}</td><td class="m">–</td></tr>`).join('')+`</tbody></table></div></div>`;
-  $('#dB').innerHTML=h;}
+  h+=`<div class="blk"><h4>소속 종목<small>머리글을 누르면 정렬(한 번 더 누르면 반대로) · 종목을 누르면 상세 · 목표가는 수집 모듈 추가 후 표시</small></h4><div class="tw"><table><thead><tr><th></th>${th('n','종목',1)}${th('cap','시총')}${th('px','현재가')}${th('ch','등락')}${D.inv.map((n,i)=>th('f'+i,n)).join('')}${th('lead','주도 주체')}<th>목표가</th></tr></thead><tbody>`+
+    mem.map((s,i)=>`<tr class="go" data-stock="${s.c}"><td class="rk">${i+1}</td><td class="l nm"><b>${esc(s.n)}</b><small>${MKTN[D.markets[s.m]]} · ${s.c}</small></td><td${secSort.k==='cap'?' class="vb"':''}>${fCap(s.cap)}</td><td${secSort.k==='px'?' class="vb"':''}>${fPx(s.px)}</td><td${secSort.k==='ch'?' class="vb"':''}>${span(s.ch[st.win],fP)}</td>${D.inv.map((n,k)=>`<td${secSort.k==='f'+k?' class="vb"':''}>${span(fv(s,k))}</td>`).join('')}<td>${leadHtml(lead(s))}</td><td class="m">–</td></tr>`).join('')+`</tbody></table></div></div>`;
+  $('#dB').innerHTML=h;
+  $('#dB').querySelectorAll('th.srt').forEach(el=>el.onclick=()=>{const k=el.dataset.k;
+    secSort=secSort.k===k?{id,k,d:-secSort.d}:{id,k,d:(k==='n'||k==='lead')?1:-1};drawSector(id);});}
 
 const cache={};
 function drawStock(code){const s=D.stocks.find(x=>x.c===code);if(!s)return;const w=W();
