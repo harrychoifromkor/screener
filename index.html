@@ -171,6 +171,7 @@ function fE(v){if(v==null)return'–';const a=Math.abs(v);if(a>=10000)return sg(
 function fCap(v){if(!v)return'–';return v>=10000?(v/10000).toFixed(v>=100000?0:1)+'조':Math.round(v).toLocaleString('ko-KR')+'억';}
 const fP=v=>v==null?'–':sg(v)+Math.abs(v).toFixed(1)+'%';
 const fPx=v=>v==null?'–':Math.round(v).toLocaleString('ko-KR');
+const fVol=v=>{if(v==null)return'–';const a=Math.abs(v);return a>=1e8?(a/1e8).toFixed(1)+'억주':a>=1e4?Math.round(a/1e4).toLocaleString('ko-KR')+'만주':Math.round(a).toLocaleString('ko-KR')+'주';};
 const md=s=>(+s.slice(4,6))+'/'+(+s.slice(6,8));
 const ymd=s=>s.slice(0,4)+'.'+s.slice(4,6)+'.'+s.slice(6,8);
 const span=(v,f=fE)=>`<span class="${cls(v)}">${f(v)}</span>`;
@@ -197,11 +198,11 @@ function chart(el,o){
   const vals=[];(o.lines||[]).forEach(L=>L.v.forEach(v=>v!=null&&vals.push(v)));if(o.bars)o.bars.v.forEach(v=>vals.push(v));
   if(!vals.length){el.innerHTML='<div class="small">데이터 없음</div>';return;}
   let mn=Math.min(...vals),mx=Math.max(...vals);if(o.bars||o.zero){mn=Math.min(mn,0);mx=Math.max(mx,0);}
-  const sc=niceScale(mn,mx,4),X=i=>m.l+(n<=1?pw/2:(o.bars?(i+.5)*pw/n:i*pw/(n-1))),Y=v=>m.t+ph-(v-sc.lo)/(sc.hi-sc.lo)*ph;
+  const sc=niceScale(mn,mx,H<130?2:4),X=i=>m.l+(n<=1?pw/2:(o.bars?(i+.5)*pw/n:i*pw/(n-1))),Y=v=>m.t+ph-(v-sc.lo)/(sc.hi-sc.lo)*ph;
   const fmt=o.fmt||(v=>fE(v).replace('+',''));let g='';
   sc.tk.forEach(v=>{g+=`<line class="${v===0?'zl':'gl'}" x1="${m.l}" x2="${W0-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+3.5}" text-anchor="end">${fmt(v)}</text>`;});
   const step=Math.max(1,Math.ceil(n/6));for(let i=0;i<n;i+=step)g+=`<text class="ax" x="${X(i)}" y="${H-6}" text-anchor="middle">${md(o.dates[i])}</text>`;
-  if(o.bars){const bw=Math.max(1,pw/n*.7);o.bars.v.forEach((v,i)=>{const y0=Y(0),y1=Y(v);g+=`<rect x="${X(i)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(.8,Math.abs(y1-y0))}" fill="${v>=0?'var(--buy)':'var(--sell)'}" rx="1"/>`;});}
+  if(o.bars){const bw=Math.max(1,pw/n*.7);o.bars.v.forEach((v,i)=>{const y0=Y(0),y1=Y(v);g+=`<rect x="${X(i)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(.8,Math.abs(y1-y0))}" fill="${o.bars.color||(v>=0?'var(--buy)':'var(--sell)')}" rx="1"/>`;});}
   let R=null;if(o.right){const rv=o.right.v.filter(v=>v!=null);if(rv.length){const a=Math.min(...rv),b=Math.max(...rv),pad=(b-a)*.08||1;R={lo:a-pad,hi:b+pad};
     const YR=v=>m.t+ph-(v-R.lo)/(R.hi-R.lo)*ph;R.Y=YR;let d='';o.right.v.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+X(i).toFixed(1)+','+YR(v).toFixed(1);});
     g+=`<path d="${d}" fill="none" stroke="${o.right.color}" stroke-width="1.6"/>`;[R.lo+pad,R.hi-pad].forEach(v=>{g+=`<text class="ax" x="${W0-m.r+6}" y="${YR(v)+3.5}">${(o.right.fmt||fPx)(v)}</text>`;});}}
@@ -212,7 +213,7 @@ function chart(el,o){
   const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),hv=svg.querySelector('#hv');
   const show=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W0/r.width;let i=o.bars?Math.floor((x-m.l)/pw*n):Math.round((x-m.l)/pw*(n-1));i=Math.max(0,Math.min(n-1,i));
     hv.setAttribute('x1',X(i));hv.setAttribute('x2',X(i));hv.setAttribute('opacity',1);
-    let h=`<div class="d">${ymd(o.dates[i])}</div>`;if(o.bars)h+=`<div>${esc(o.bars.name)} ${span(o.bars.v[i])}</div>`;
+    let h=`<div class="d">${ymd(o.dates[i])}</div>`;if(o.bars)h+=`<div>${esc(o.bars.name)} ${o.bars.tf?'<b>'+o.bars.tf(o.bars.v[i])+'</b>':span(o.bars.v[i])}</div>`;
     (o.lines||[]).forEach(L=>{if(L.v[i]!=null)h+=`<div><i style="background:${L.color}"></i>${esc(L.name)} <b>${(L.tf||fmt)(L.v[i])}</b></div>`;});
     if(o.right&&o.right.v[i]!=null)h+=`<div><i style="background:${o.right.color}"></i>${esc(o.right.name)} <b>${(o.right.fmt||fPx)(o.right.v[i])}</b></div>`;
     tip.innerHTML=h;tip.hidden=false;const px=X(i)*r.width/W0;tip.style.left=Math.min(r.width-tip.offsetWidth-4,Math.max(0,px+12))+'px';tip.style.top='4px';};
@@ -303,26 +304,26 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-stock]');i
 /* 업종 상세 정렬: 머리글을 누를 때마다 내림차순 ↔ 오름차순 */
 let secSort=null;
 function drawSector(id){const w=W(),mem=D.stocks.filter(s=>s.s===id&&inMkt(s));const ag=secAgg(mem)[0]||{f:[0,0,0,0],cap:0,ch:null};
-  if(!secSort||secSort.id!==id)secSort={id,k:'f'+st.inv,d:-1};
+  if(!secSort||secSort.id!==id)secSort={id,k:'vol',d:-1};  // 업종을 열면 거래량 많은 순
   const lead=s=>leader(s.f.map(x=>x[st.win]));
-  const val={n:s=>s.n,cap:s=>s.cap,px:s=>s.px,ch:s=>s.ch[st.win],lead:s=>{const b=lead(s);return b<0?null:b;}};
+  const val={n:s=>s.n,cap:s=>s.cap,px:s=>s.px,ch:s=>s.ch[st.win],vol:s=>s.v?s.v[st.win]:null,tv:s=>s.tv?s.tv[st.win]:null,lead:s=>{const b=lead(s);return b<0?null:b;}};
   D.inv.forEach((_,i)=>val['f'+i]=s=>fv(s,i));
   const get=val[secSort.k]||val.f0;
   mem.sort((a,b)=>{const x=get(a),y=get(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;   // 빈 값은 항상 맨 아래
     return (typeof x==='string'?x.localeCompare(y,'ko'):x-y)*secSort.d;});
   const th=(k,label,l)=>`<th class="srt${l?' l':''}${secSort.k===k?' on':''}" data-k="${k}">${label}${secSort.k===k?(secSort.d<0?' ▼':' ▲'):''}</th>`;
-  const sortName={n:'종목명',cap:'시총',px:'현재가',ch:'등락',lead:'주도 주체'};D.inv.forEach((n,i)=>sortName['f'+i]=n+' 순매수');
+  const sortName={n:'종목명',cap:'시총',px:'현재가',ch:'등락',vol:'거래량',tv:'거래대금',lead:'주도 주체'};const avg=w>1?'(일평균)':'';D.inv.forEach((n,i)=>sortName['f'+i]=n+' 순매수');
   $('#dT').textContent=D.sectors[id];$('#dS').innerHTML=`${st.mkt==='ALL'?'코스피+코스닥':MKTN[st.mkt]} · ${mem.length}종목 · 시총 ${fCap(ag.cap)} · ${w}거래일 누적 · ${sortName[secSort.k]} ${secSort.d<0?'높은':'낮은'} 순`;
   let h=`<div class="blk"><div class="kpis">${D.inv.map((n,i)=>`<div class="kpi"><span>${n}</span><b class="${cls(ag.f[i])}">${fE(ag.f[i])}</b></div>`).join('')}<div class="kpi"><span>업종 등락(시총 가중)</span><b class="${cls(ag.ch)}">${fP(ag.ch)}</b></div></div></div>`;
-  h+=`<div class="blk"><h4>소속 종목<small>머리글을 누르면 정렬(한 번 더 누르면 반대로) · 종목을 누르면 상세 · 목표가는 수집 모듈 추가 후 표시</small></h4><div class="tw"><table><thead><tr><th></th>${th('n','종목',1)}${th('cap','시총')}${th('px','현재가')}${th('ch','등락')}${D.inv.map((n,i)=>th('f'+i,n)).join('')}${th('lead','주도 주체')}<th>목표가</th></tr></thead><tbody>`+
-    mem.map((s,i)=>`<tr class="go" data-stock="${s.c}"><td class="rk">${i+1}</td><td class="l nm"><b>${esc(s.n)}</b><small>${MKTN[D.markets[s.m]]} · ${s.c}</small></td><td${secSort.k==='cap'?' class="vb"':''}>${fCap(s.cap)}</td><td${secSort.k==='px'?' class="vb"':''}>${fPx(s.px)}</td><td${secSort.k==='ch'?' class="vb"':''}>${span(s.ch[st.win],fP)}</td>${D.inv.map((n,k)=>`<td${secSort.k==='f'+k?' class="vb"':''}>${span(fv(s,k))}</td>`).join('')}<td>${leadHtml(lead(s))}</td><td class="m">–</td></tr>`).join('')+`</tbody></table></div></div>`;
+  h+=`<div class="blk"><h4>소속 종목<small>머리글을 누르면 정렬(한 번 더 누르면 반대로) · 종목을 누르면 상세 · 목표가는 수집 모듈 추가 후 표시</small></h4><div class="tw"><table><thead><tr><th></th>${th('n','종목',1)}${th('cap','시총')}${th('px','현재가')}${th('ch','등락')}${th('vol','거래량'+avg)}${th('tv','거래대금'+avg)}${D.inv.map((n,i)=>th('f'+i,n)).join('')}${th('lead','주도 주체')}<th>목표가</th></tr></thead><tbody>`+
+    mem.map((s,i)=>`<tr class="go" data-stock="${s.c}"><td class="rk">${i+1}</td><td class="l nm"><b>${esc(s.n)}</b><small>${MKTN[D.markets[s.m]]} · ${s.c}</small></td><td${secSort.k==='cap'?' class="vb"':''}>${fCap(s.cap)}</td><td${secSort.k==='px'?' class="vb"':''}>${fPx(s.px)}</td><td${secSort.k==='ch'?' class="vb"':''}>${span(s.ch[st.win],fP)}</td><td${secSort.k==='vol'?' class="vb"':''}>${fVol(s.v?s.v[st.win]:null)}</td><td${secSort.k==='tv'?' class="vb"':''}>${s.tv?fE(s.tv[st.win]).replace('+',''):'–'}</td>${D.inv.map((n,k)=>`<td${secSort.k==='f'+k?' class="vb"':''}>${span(fv(s,k))}</td>`).join('')}<td>${leadHtml(lead(s))}</td><td class="m">–</td></tr>`).join('')+`</tbody></table></div></div>`;
   $('#dB').innerHTML=h;
   $('#dB').querySelectorAll('th.srt').forEach(el=>el.onclick=()=>{const k=el.dataset.k;
     secSort=secSort.k===k?{id,k,d:-secSort.d}:{id,k,d:(k==='n'||k==='lead')?1:-1};drawSector(id);});}
 
 const cache={};
 function drawStock(code){const s=D.stocks.find(x=>x.c===code);if(!s)return;const w=W();
-  $('#dT').textContent=s.n;$('#dS').innerHTML=`${code} · ${MKTN[D.markets[s.m]]} · ${esc(D.sectors[s.s])} · 현재가 <b>${fPx(s.px)}</b> ${span(s.ch[st.win],fP)} (${w}일) · 시총 ${fCap(s.cap)}`;
+  $('#dT').textContent=s.n;$('#dS').innerHTML=`${code} · ${MKTN[D.markets[s.m]]} · ${esc(D.sectors[s.s])} · 현재가 <b>${fPx(s.px)}</b> ${span(s.ch[st.win],fP)} (${w}일) · 시총 ${fCap(s.cap)}${s.v?` · 거래량 ${fVol(s.v[0])} (${w}일 평균 ${fVol(s.v[st.win])})`:''}`;
   $('#dB').innerHTML='<div class="loading">불러오는 중…</div>';
   const go=d=>{if(stack[stack.length-1]?.c!==code)return;renderStock(s,d);};
   if(cache[code])return go(cache[code]);
@@ -333,7 +334,7 @@ function renderStock(s,d){
   let h=`<div class="blk"><h4>투자자별 누적 순매수<small>억원 · 괄호 안은 시총 대비</small></h4><div class="tw"><table><thead><tr><th class="l">투자자</th>${D.windows.map(x=>`<th>${x}일</th>`).join('')}</tr></thead><tbody>`+
     D.inv.map((n,i)=>`<tr><td class="l"><span class="lead"><i style="background:${INVC[i]}"></i>${n}</span></td>${D.windows.map((x,j)=>{const v=s.f[i][j];return `<td${j===st.win?' class="vb"':''}>${span(v)}<small class="m" style="display:block">${s.cap?(sg(v)+Math.abs(v/s.cap*100).toFixed(2)+'%'):''}</small></td>`;}).join('')}</tr>`).join('')+`</tbody></table></div></div>`;
   h+=`<div class="blk"><h4>최근 1개월 투자자별 누적 순매수 추이<small>최근 ${k}거래일 · 선 = 누적 · 막대 = ${D.inv[st.inv]} 일별</small></h4><div class="lg">${D.inv.map((n,i)=>`<span><i style="background:${INVC[i]}"></i>${n}</span>`).join('')}</div><div class="chart" id="cFlow"></div><div class="chart" id="cDay"></div></div>`;
-  h+=`<div class="blk"><h4>주가 차트<small>${pd.length}거래일 종가 · 이동평균 20·60일</small></h4><div class="chart" id="cPx"></div></div>`;
+  h+=`<div class="blk"><h4>주가 · 거래량<small>${pd.length}거래일 종가 · 이동평균 20·60일 · 아래 막대 = 일별 거래량</small></h4><div class="chart" id="cPx"></div><div class="chart" id="cVol"></div></div>`;
   h+=`<div class="blk"><h4>PER · PBR 밴드<small>밴드 = 과거 ${pd.length}거래일 배수의 최저·25%·중앙·75%·최고 × 그날의 EPS·BPS</small></h4><div class="seg" id="bSeg" style="margin-bottom:6px"><button data-v="per" class="on">PER</button><button data-v="pbr">PBR</button></div><div class="small" id="bNote"></div><div class="chart" id="cBand"></div></div>`;
   h+=`<div class="blk"><h4>대차잔고 · 신용잔고</h4><div class="ph">한국투자증권 KIS API를 연결하면 대차잔고(주식 대여) 추이와 신용잔고율(빚내서 산 비중)을 이 자리에 표시합니다.</div></div>`;
   h+=`<div class="blk"><h4>해석<small>숫자로 기계적으로 만든 참고용 요약</small></h4><ul class="note" id="interp"></ul></div>`;
@@ -343,6 +344,7 @@ function renderStock(s,d){
   chart($('#cDay'),{dates:fd.slice(-k),bars:{v:fl[st.inv],name:D.inv[st.inv]+' 일별'},h:110});
   const ma=(a,n)=>a.map((_,i)=>{if(i<n-1)return null;let t=0,c=0;for(let j=i-n+1;j<=i;j++)if(a[j]!=null){t+=a[j];c++;}return c?t/c:null;});
   chart($('#cPx'),{dates:pd,lines:[{v:d.px,color:'var(--ink)',name:'종가',w:1.8,tf:fPx},{v:ma(d.px,20),color:'var(--i2)',name:'20일',w:1.2,tf:fPx},{v:ma(d.px,60),color:'var(--i0)',name:'60일',w:1.2,tf:fPx}],fmt:fPx,h:240});
+  if(d.vol)chart($('#cVol'),{dates:pd,bars:{v:d.vol,name:'거래량',color:'var(--muted)',tf:fVol},fmt:fVol,h:90});
   const band=t=>{const base=t==='per'?d.eps:d.bps,nm=t==='per'?'PER':'PBR';
     if(!base){$('#bNote').textContent=`${nm} 계산에 필요한 ${t==='per'?'EPS':'BPS'} 데이터가 없습니다.`;$('#cBand').innerHTML='';return null;}
     const mult=d.px.map((p,i)=>p!=null&&base[i]>0?p/base[i]:null),ok=mult.filter(v=>v!=null).sort((a,b)=>a-b);
