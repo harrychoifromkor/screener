@@ -1,0 +1,55 @@
+# 수급 스크리너 데이터 자동 수집 (GitHub 서버에서 실행 — 내 PC가 꺼져 있어도 돌아감)
+name: collect
+
+on:
+  schedule:
+    - cron: "30 9 * * 1-5"      # 평일 09:30 UTC = 한국시간 18:30 (GitHub 사정으로 몇 분~수십 분 늦을 수 있음)
+  workflow_dispatch:             # Actions 탭에서 직접 실행
+    inputs:
+      test:
+        description: "테스트 실행 (5일치만 받고 업로드는 안 함)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write                # 결과(data.json)를 저장소에 올리기 위해 필요
+
+concurrency: collect             # 두 번 겹쳐 돌지 않게
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TZ: Asia/Seoul             # 스크립트가 '오늘'을 한국 날짜로 계산하게
+      KRX_ID: ${{ secrets.KRX_ID }}
+      KRX_PW: ${{ secrets.KRX_PW }}
+      SCREENER_SITE: ${{ github.workspace }}
+      SCREENER_CACHE: /home/runner/krx_cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 지난 실행에서 받아 둔 데이터 불러오기
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/krx_cache
+          key: krx-${{ github.run_id }}
+          restore-keys: krx-
+
+      - name: 패키지 설치
+        run: pip install pykrx pandas openpyxl requests python-dotenv
+
+      - name: 수집
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.test }}" = "true" ]; then
+            echo "=== 테스트 실행: 5일치만, 업로드 안 함 ==="
+            python collector/collect.py --flow-days 5 --px-days 30 --no-push
+          else
+            python collector/collect.py
+          fi
